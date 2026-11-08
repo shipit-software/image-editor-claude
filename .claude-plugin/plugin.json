@@ -1,0 +1,17 @@
+{
+  "name": "image-byte-tools",
+  "description": "Crop, resize, and convert explicitly supplied PNG and JPEG image bytes.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Shipit Software"
+  },
+  "mcpServers": {
+    "image-editor": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "${CLAUDE_PLUGIN_ROOT}/server.py"
+      ]
+    }
+  }
+}

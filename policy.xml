@@ -1,0 +1,8 @@
+<policymap>
+  <policy domain="delegate" rights="none" pattern="*" />
+  <policy domain="filter" rights="none" pattern="*" />
+  <policy domain="coder" rights="none" pattern="*" />
+  <policy domain="coder" rights="read|write" pattern="{PNG,JPEG}" />
+  <policy domain="coder" rights="write" pattern="INFO" />
+  <policy domain="path" rights="none" pattern="@*" />
+</policymap>
