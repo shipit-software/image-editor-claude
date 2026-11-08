@@ -87,6 +87,8 @@ def image_bytes(value, fmt):
         raise ValueError("The image bytes do not match the supplied format.")
     if fmt == "png":
         check_png(data)
+    else:
+        check_jpeg(data)
     return data
 
 
@@ -102,6 +104,49 @@ def check_png(data):
             return
         offset = next_offset
     raise ValueError("Supply a complete, single-frame PNG.")
+
+
+def check_jpeg(data):
+    """Require one marker stream ending exactly at EOI."""
+    offset = 2
+    in_scan = False
+    saw_scan = False
+    while offset < len(data):
+        if in_scan:
+            offset = data.find(b"\xff", offset)
+            if offset == -1:
+                break
+        if data[offset] != 0xff:
+            break
+        while offset < len(data) and data[offset] == 0xff:
+            offset += 1
+        if offset == len(data):
+            break
+        marker = data[offset]
+        offset += 1
+
+        if marker == 0xd9:  # End of image
+            if saw_scan and offset == len(data):
+                return
+            break
+        if in_scan and (marker == 0 or 0xd0 <= marker <= 0xd7):
+            continue  # Stuffed byte or restart marker in scan data
+        if marker == 1:  # Standalone temporary marker
+            continue
+        if marker in (0, 0xd8) or 0xd0 <= marker <= 0xd7:
+            break
+        if offset + 2 > len(data):
+            break
+        length = int.from_bytes(data[offset:offset + 2], "big")
+        if length < 2 or offset + length > len(data):
+            break
+        offset += length
+        if marker == 0xda:  # Start of scan
+            saw_scan = True
+            in_scan = True
+        elif marker != 0xdc:  # Define number of lines can occur during a scan
+            in_scan = False
+    raise ValueError("Supply a complete, single-image JPEG.")
 
 
 def convert(data, source, target, arguments):

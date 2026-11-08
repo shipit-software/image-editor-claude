@@ -14,7 +14,7 @@ claude --plugin-dir "$PWD"
 
 Use `/mcp` to check that the plugin server is connected. Ask Claude to call `image_capabilities` for the formats and limits. For a synthetic image whose bytes you have already encoded, try: “Use Image Byte Tools to crop this PNG from x=1, y=0 to a 2×3 rectangle, resize it to 3×2 and return JPEG. Here are the explicit base64 bytes: …”
 
-The crop origin is the top left of the encoded image. Resize uses the exact width and height you supply, which can change the aspect ratio. JPEG output flattens transparency onto white and the plugin strips output metadata. Input is limited to a single PNG or JPEG of up to 1 MiB and 2048 pixels per side. Output is limited to 2 MiB. The plugin returns an error for malformed bytes, an unsupported format or a crop outside the image.
+The crop origin is the top left of the encoded image. Resize uses the exact width and height you supply, which can change the aspect ratio. JPEG output flattens transparency onto white and the plugin strips output metadata. Input is limited to a single PNG or JPEG of up to 1 MiB and 2048 pixels per side. Output is limited to 2 MiB. The plugin returns an error for an unsupported format or a crop outside the image. It rejects incomplete JPEGs and bytes appended after a complete JPEG.
 
 ## Data handling
 

@@ -47,6 +47,21 @@ class ImageTests(unittest.TestCase):
         output = base64.b64decode(result["content"][0]["data"])
         self.assertEqual(struct.unpack(">II", output[16:24]), (3, 2))
 
+    def test_rejects_incomplete_jpeg_and_trailing_bytes(self):
+        content = server.edit(arguments(png(16, 16), "jpeg"))["content"][0]
+        jpeg = base64.b64decode(content["data"])
+        self.assertTrue(jpeg.endswith(b"\xff\xd9"))
+        for invalid in (jpeg[:-2], jpeg + jpeg, jpeg + b"junk"):
+            with self.subTest(length=len(invalid)):
+                with self.assertRaisesRegex(ValueError, "complete, single-image JPEG"):
+                    server.edit(arguments(invalid, inputFormat="jpeg"))
+
+    def test_accepts_progressive_jpeg(self):
+        jpeg = server.convert(png(16, 16), "png", "jpeg", ["-interlace", "Plane"])
+        self.assertGreater(jpeg.count(b"\xff\xda"), 1)
+        result = server.edit(arguments(jpeg, inputFormat="jpeg"))["content"][0]
+        self.assertEqual(struct.unpack(">II", base64.b64decode(result["data"])[16:24]), (16, 16))
+
     def test_invalid_authority_and_geometry(self):
         image = png(3, 2)
         for invalid in (
