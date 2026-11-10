@@ -2,6 +2,7 @@
   "name": "image-byte-tools",
   "description": "Crop, resize, and convert explicitly supplied PNG and JPEG image bytes.",
   "version": "0.1.0",
+  "license": "MIT",
   "author": {
     "name": "Shipit Software"
   },
